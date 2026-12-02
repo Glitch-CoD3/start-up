@@ -1,6 +1,5 @@
 #root {
   min-height: 100vh;
-  zoom: 0.9;
 }
 
 html[data-theme='dark'] body,
