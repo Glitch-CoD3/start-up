@@ -1,0 +1,340 @@
+.rag-chat,
+.rag-chat * {
+  box-sizing: border-box;
+}
+
+.rag-chat {
+  position: fixed;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 40;
+  color: var(--ink);
+  font-family: var(--sans);
+}
+
+.rag-chat__launcher {
+  display: inline-flex;
+  min-height: 52px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 19px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 7px 24px rgb(34 29 24 / 22%);
+  color: #fff;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.rag-chat__launcher:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 28px rgb(34 29 24 / 28%);
+}
+
+.rag-chat__launcher--open {
+  background: var(--ink);
+}
+
+.rag-chat__panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 13px);
+  display: flex;
+  width: min(370px, calc(100vw - 32px));
+  height: min(540px, calc(100dvh - 112px));
+  min-height: 300px;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 16px 54px rgb(25 22 17 / 20%);
+}
+
+.rag-chat__header {
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 15px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+
+.rag-chat__identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rag-chat__avatar {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  color: var(--accent);
+}
+
+.rag-chat__identity strong,
+.rag-chat__identity small {
+  display: block;
+}
+
+.rag-chat__identity strong {
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.rag-chat__identity small {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.rag-chat__close,
+.rag-chat__send {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  cursor: pointer;
+}
+
+.rag-chat__close {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+}
+
+.rag-chat__close:hover {
+  background: var(--surface-raised);
+  color: var(--ink);
+}
+
+.rag-chat__messages {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+  padding: 16px 13px;
+  background: var(--page);
+  overscroll-behavior: contain;
+}
+
+.rag-chat__message {
+  max-width: 88%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.rag-chat__message--assistant {
+  align-self: flex-start;
+  border: 1px solid var(--line);
+  border-bottom-left-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.rag-chat__message--user {
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.rag-chat__entry {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rag-chat__entry--user {
+  align-items: flex-end;
+}
+
+.rag-chat__catalog {
+  display: flex;
+  max-width: 94%;
+  flex-direction: column;
+  gap: 7px;
+  align-self: flex-start;
+}
+
+.rag-chat__category-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.rag-chat__category-links a {
+  padding: 6px 9px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.rag-chat__category-links a:hover {
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+}
+
+.rag-chat__results-heading {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.rag-chat__product {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+}
+
+.rag-chat__product:hover {
+  border-color: var(--accent);
+}
+
+.rag-chat__product-name {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.rag-chat__product-meta {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.rag-chat__typing {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.rag-chat__error {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 13px;
+  background: color-mix(in srgb, #b42318 8%, var(--surface));
+  color: #b42318;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.rag-chat__error button {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.rag-chat__form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin: 0 12px;
+  padding: 8px 8px 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.rag-chat__form:focus-within {
+  border-color: var(--accent);
+}
+
+.rag-chat__form textarea {
+  width: 100%;
+  max-height: 100px;
+  min-height: 24px;
+  resize: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.rag-chat__form textarea::placeholder {
+  color: var(--muted);
+}
+
+.rag-chat__send {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.rag-chat__send:disabled {
+  cursor: not-allowed;
+  opacity: .48;
+}
+
+.rag-chat__caption {
+  margin: 0;
+  padding: 7px 12px 10px;
+  color: var(--muted);
+  font-size: 10px;
+  text-align: center;
+}
+
+.rag-chat__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 480px) {
+  .rag-chat {
+    right: max(14px, env(safe-area-inset-right));
+    bottom: max(14px, env(safe-area-inset-bottom));
+  }
+
+  .rag-chat__panel {
+    width: calc(100vw - 28px);
+    height: min(540px, calc(100dvh - 100px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rag-chat__launcher {
+    transition: none;
+  }
+}

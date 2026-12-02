@@ -1,6 +1,6 @@
 import { ArrowRight, Check, Heart, PackageCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { useAuth } from '../../../app/providers'
 import { formatCurrency } from '../../../lib/formatters'
 import { getCustomerOrderConfirmation } from '../api'
@@ -14,29 +14,59 @@ const paymentLabels = {
 
 export default function OrderSuccessPage() {
   const { id } = useParams()
-  const { user } = useAuth()
-  const [order, setOrder] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const location = useLocation()
+  const { user, loading: authLoading } = useAuth()
+  const [confirmation, setConfirmation] = useState({ id: null, order: null, error: '' })
+  const guestOrderNumber = location.state?.orderNumber
+  const loading = authLoading || Boolean(user && confirmation.id !== id)
 
   useEffect(() => {
+    if (authLoading || !user) return undefined
     let active = true
     getCustomerOrderConfirmation(id, user.id)
       .then((data) => {
         if (!active) return
-        if (!data) setError('We could not find this order in your account.')
-        else setOrder(data)
+        setConfirmation({
+          id,
+          order: data,
+          error: data ? '' : 'We could not find this order in your account.',
+        })
       })
       .catch((cause) => {
         console.error('Could not load order confirmation.', cause)
-        if (active) setError(cause.message || 'Your order confirmation could not be loaded.')
+        if (active) {
+          setConfirmation({
+            id,
+            order: null,
+            error: cause.message || 'Your order confirmation could not be loaded.',
+          })
+        }
       })
-      .finally(() => active && setLoading(false))
     return () => { active = false }
-  }, [id, user.id])
+  }, [id, user, authLoading])
 
   if (loading) return <div className="detail-loading" aria-label="Loading order confirmation"><span /></div>
+  if (!user && guestOrderNumber) {
+    return (
+      <section className="order-success-page">
+        <div className="order-thankyou-card">
+          <div className="order-thankyou-card__seal"><Check size={24} /></div>
+          <span className="eyebrow">A little something to celebrate</span>
+          <h1>Thank you for your order<span>.</span></h1>
+          <p className="order-thankyou-card__intro">We’ve received your order. Keep this number for reference if you contact us about your delivery.</p>
+          <div className="order-confirmation-number"><span>Order number</span><strong>{guestOrderNumber}</strong></div>
+          <div className="order-thankyou-actions">
+            <Link className="button button--dark" to="/shop">Keep exploring <ArrowRight size={16} /></Link>
+          </div>
+        </div>
+      </section>
+    )
+  }
+  const order = confirmation.id === id ? confirmation.order : null
   if (!order) {
+    const error = confirmation.id === id
+      ? confirmation.error
+      : 'Sign in to the guest checkout session on this device to view your confirmation.'
     return <section className="order-success-page"><div className="notice notice--error" role="alert">{error}</div><Link className="button button--dark" to="/account">View your account <ArrowRight size={16} /></Link></section>
   }
 
@@ -49,7 +79,7 @@ export default function OrderSuccessPage() {
         <p className="order-thankyou-card__intro">We’ve received your order and payment reference. Our team will verify the payment before preparing your pieces. Unpaid orders are automatically cancelled after 24 hours.</p>
         <div className="order-confirmation-number"><span>Order number</span><strong>{order.order_number}</strong></div>
         <div className="order-confirmation-items">
-          {order.items.map((item) => (
+          {(order.items ?? []).map((item) => (
             <div key={item.id}><span>{item.product_name} <small>× {item.quantity}</small></span><strong>{formatCurrency(item.total_amount)}</strong></div>
           ))}
         </div>

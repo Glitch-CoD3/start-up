@@ -1,7 +1,7 @@
 import { Moon, Sun } from 'lucide-react'
 import { useTheme } from '../../app/theme'
 
-export default function ThemeToggle() {
+export default function ThemeToggle({ iconSize = 18 }) {
   const { theme, toggleTheme } = useTheme()
   const nextTheme = theme === 'light' ? 'dark' : 'light'
 
@@ -13,7 +13,7 @@ export default function ThemeToggle() {
       aria-label={`Switch to ${nextTheme} mode`}
       title={`Switch to ${nextTheme} mode`}
     >
-      {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+      {theme === 'light' ? <Moon size={iconSize} /> : <Sun size={iconSize} />}
     </button>
   )
 }

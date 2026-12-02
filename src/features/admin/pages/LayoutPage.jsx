@@ -4,7 +4,7 @@ import toast from 'react-hot-toast'
 import { useCatalog } from '../../../app/providers'
 import { DEFAULT_HOMEPAGE_CONTENT, HOMEPAGE_CONTENT_FIELDS } from '../../catalog/homepageContent'
 import { getHomepageContent, saveHomepageContent } from '../api'
-import { FEATURE_IMAGE_FOLDER, uploadImage } from '../storage'
+import { deleteImage, deleteLogoIcon, FEATURE_IMAGE_FOLDER, uploadLogoIcon as uploadLogoIconFile } from '../storage'
 
 export default function LayoutPage() {
   const { setHomepageContent } = useCatalog()
@@ -54,13 +54,42 @@ export default function LayoutPage() {
 
     setUploadingIcon(true)
     setError('')
+    let uploaded
+    let logoUpdated = false
     try {
-      const uploaded = await uploadImage(file, FEATURE_IMAGE_FOLDER)
+      uploaded = await uploadLogoIconFile(file)
+      const currentContent = await getHomepageContent()
+      const saved = await saveHomepageContent({
+        ...DEFAULT_HOMEPAGE_CONTENT,
+        ...currentContent,
+        logoIcon: uploaded.url,
+      })
+      const updatedContent = { ...DEFAULT_HOMEPAGE_CONTENT, ...saved }
+      logoUpdated = true
       setContent((current) => ({ ...current, logoIcon: uploaded.url }))
+      setHomepageContent(updatedContent)
+
+      try {
+        await deleteLogoIcon(currentContent.logoIcon)
+      } catch (cause) {
+        console.error('The logo icon was updated, but the previous file could not be deleted.', cause)
+        setError(`Logo icon updated, but the previous file could not be deleted: ${cause.message || 'Storage cleanup failed.'}`)
+        toast.error('Logo icon updated, but the previous file could not be deleted.')
+        return
+      }
+
       toast.success('Logo icon uploaded.')
     } catch (cause) {
-      console.error('Could not upload the logo icon.', cause)
-      setError(cause.message || 'Logo icon could not be uploaded.')
+      let failure = cause
+      if (uploaded && !logoUpdated) {
+        try {
+          await deleteImage(uploaded.path, FEATURE_IMAGE_FOLDER)
+        } catch (cleanupCause) {
+          failure = new Error(`${cause.message || 'Logo icon could not be uploaded.'} The new file could not be cleaned up: ${cleanupCause.message || 'Storage cleanup failed.'}`)
+        }
+      }
+      console.error('Could not upload the logo icon.', failure)
+      setError(failure.message || 'Logo icon could not be uploaded.')
     } finally {
       setUploadingIcon(false)
     }

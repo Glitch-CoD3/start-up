@@ -141,6 +141,9 @@ export async function getCatalog() {
   const categoriesById = new Map(categories.map((category) => [category.id, category]))
   const brandsById = new Map(brands.map((brand) => [brand.id, brand]))
   const variantsByProduct = new Map()
+  const homepageContent = homepageContentAvailable
+    ? { ...DEFAULT_HOMEPAGE_CONTENT, ...homepageContentResult.data }
+    : DEFAULT_HOMEPAGE_CONTENT
 
   for (const variant of variants) {
     const productVariants = variantsByProduct.get(variant.product_id) ?? []
@@ -190,12 +193,10 @@ export async function getCatalog() {
 
   return {
     products: catalogProducts,
-    featureImages,
+    featureImages: featureImages.filter((image) => image.url !== homepageContent.logoIcon),
     pricingWarning: pricingAvailable ? '' : PRICING_MIGRATION_WARNING,
     featuredImagePath: featuredImageSelectionAvailable ? featuredImageResult.data : null,
-    homepageContent: homepageContentAvailable
-      ? { ...DEFAULT_HOMEPAGE_CONTENT, ...homepageContentResult.data }
-      : DEFAULT_HOMEPAGE_CONTENT,
+    homepageContent,
     categories: categories.map((category) => ({
       ...category,
       name: category.category_name,
@@ -210,4 +211,54 @@ export async function getProductBySlug(slug) {
     products.find((product) => product.url_slug === slug || product.id === slug) ??
     null
   )
+}
+
+export async function getProductComments(productId) {
+  const client = await requireSupabase()
+  const { data, error } = await client
+    .from('product_comments')
+    .select('id,author_name,body,created_at,product_comment_replies(id,body,created_at)')
+    .eq('product_id', productId)
+    .order('created_at', { ascending: false })
+
+  if (error) throw error
+  return (data ?? []).map((comment) => ({
+    ...comment,
+    replies: [...(comment.product_comment_replies ?? [])].sort(
+      (a, b) => new Date(a.created_at) - new Date(b.created_at),
+    ),
+  }))
+}
+
+export async function addProductComment(productId, authorName, body) {
+  const cleanName = authorName.trim()
+  const cleanBody = body.trim()
+  if (!cleanName || cleanName.length > 80) {
+    throw new Error('Your name must contain 1 to 80 characters.')
+  }
+  if (!cleanBody || cleanBody.length > 2000) {
+    throw new Error('Your comment must contain 1 to 2000 characters.')
+  }
+
+  const client = await requireSupabase()
+  const { error } = await client.from('product_comments').insert({
+    product_id: productId,
+    author_name: cleanName,
+    body: cleanBody,
+  })
+  if (error) throw error
+}
+
+export async function replyToProductComment(commentId, body) {
+  const cleanBody = body.trim()
+  if (!cleanBody || cleanBody.length > 2000) {
+    throw new Error('Your reply must contain 1 to 2000 characters.')
+  }
+
+  const client = await requireSupabase()
+  const { error } = await client.rpc('reply_to_product_comment', {
+    p_comment_id: commentId,
+    p_body: cleanBody,
+  })
+  if (error) throw error
 }

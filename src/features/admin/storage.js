@@ -33,14 +33,14 @@ function validateImage(file) {
   }
 }
 
-export async function uploadImage(file, folder) {
+async function uploadImageWithPrefix(file, folder, namePrefix = '') {
   validateImage(file)
   if (![PRODUCT_IMAGE_FOLDER, FEATURE_IMAGE_FOLDER].includes(folder)) {
     throw new Error('Invalid image destination.')
   }
 
   const extension = IMAGE_EXTENSIONS.get(file.type)
-  const path = `${folder}/${crypto.randomUUID()}.${extension}`
+  const path = `${folder}/${namePrefix}${crypto.randomUUID()}.${extension}`
   const client = await requireSupabase()
   const { error } = await client.storage.from(IMAGE_BUCKET).upload(path, file, {
     cacheControl: '3600',
@@ -52,6 +52,14 @@ export async function uploadImage(file, folder) {
   const { data } = client.storage.from(IMAGE_BUCKET).getPublicUrl(path)
   if (!data?.publicUrl) throw new Error('The image uploaded, but its public URL could not be created.')
   return { path, url: data.publicUrl }
+}
+
+export async function uploadImage(file, folder) {
+  return uploadImageWithPrefix(file, folder)
+}
+
+export async function uploadLogoIcon(file) {
+  return uploadImageWithPrefix(file, FEATURE_IMAGE_FOLDER, 'logo-icon-')
 }
 
 export async function listImages(folder) {
@@ -84,6 +92,38 @@ export async function deleteImage(path, folder) {
   const client = await requireSupabase()
   const { error } = await client.storage.from(IMAGE_BUCKET).remove([path])
   if (error) throw error
+}
+
+export async function deleteLogoIcon(url) {
+  if (typeof url !== 'string' || !url) return
+
+  const client = await requireSupabase()
+  const publicUrl = client.storage
+    .from(IMAGE_BUCKET)
+    .getPublicUrl(`${FEATURE_IMAGE_FOLDER}/__url_check__`).data.publicUrl
+  const expectedUrl = new URL(publicUrl)
+  let imageUrl
+  try {
+    imageUrl = new URL(url)
+  } catch {
+    return
+  }
+
+  const folderMarker = `${FEATURE_IMAGE_FOLDER}/`
+  const folderIndex = expectedUrl.pathname.lastIndexOf(folderMarker)
+  if (folderIndex < 0) return
+  const expectedPathPrefix = expectedUrl.pathname.slice(0, folderIndex + folderMarker.length)
+  if (imageUrl.origin !== expectedUrl.origin || !imageUrl.pathname.startsWith(expectedPathPrefix)) return
+
+  let fileName
+  try {
+    fileName = decodeURIComponent(imageUrl.pathname.slice(expectedPathPrefix.length))
+  } catch {
+    return
+  }
+  if (!fileName || fileName.includes('/') || fileName.includes('\\') || fileName === '.' || fileName === '..') return
+
+  await deleteImage(`${FEATURE_IMAGE_FOLDER}/${fileName}`, FEATURE_IMAGE_FOLDER)
 }
 
 export async function deleteUnusedProductImages(imageUrls) {

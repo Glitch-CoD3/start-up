@@ -41,22 +41,8 @@ export default function AppRouter() {
           <Route path="shop" element={<ProductListPage />} />
           <Route path="product/:slug" element={<ProductDetailPage />} />
           <Route path="cart" element={<CartPage />} />
-          <Route
-            path="checkout"
-            element={
-              <RequireAuth>
-                <CheckoutPage />
-              </RequireAuth>
-            }
-          />
-          <Route
-            path="order-success/:id"
-            element={
-              <RequireAuth>
-                <OrderSuccessPage />
-              </RequireAuth>
-            }
-          />
+          <Route path="checkout" element={<CheckoutPage />} />
+          <Route path="order-success/:id" element={<OrderSuccessPage />} />
           <Route
             path="account"
             element={

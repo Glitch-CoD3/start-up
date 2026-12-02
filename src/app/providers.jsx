@@ -284,17 +284,20 @@ export function CartProvider({ children }) {
   const { user } = useAuth()
   const [items, setItems] = useState(readGuestCart)
   const [loading, setLoading] = useState(false)
+  const [loadedUserId, setLoadedUserId] = useState(null)
   const [error, setError] = useState('')
 
   const loadCart = useCallback(async () => {
     if (!user) {
       const guestItems = readGuestCart()
       setItems(guestItems)
+      setLoadedUserId(null)
       setLoading(false)
       return
     }
 
     setLoading(true)
+    setLoadedUserId(null)
     setError('')
     try {
       const client = await requireSupabase()
@@ -334,6 +337,7 @@ export function CartProvider({ children }) {
         .order('created_at')
       if (cartError) throw cartError
       setItems(data ?? [])
+      setLoadedUserId(user.id)
     } catch (cause) {
       console.error('Could not load your shopping bag.', cause)
       setError(cause.message || 'Your shopping bag could not be loaded.')
@@ -477,13 +481,14 @@ export function CartProvider({ children }) {
       items,
       count: items.reduce((total, item) => total + Number(item.quantity || 0), 0),
       loading,
+      ready: !loading && loadedUserId === (user?.id ?? null),
       error,
       addItem,
       updateQuantity,
       removeItem,
       refreshCart: loadCart,
     }),
-    [items, loading, error, addItem, updateQuantity, removeItem, loadCart],
+    [items, loading, loadedUserId, user, error, addItem, updateQuantity, removeItem, loadCart],
   )
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>

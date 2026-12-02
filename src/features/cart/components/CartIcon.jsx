@@ -6,7 +6,7 @@ export default function CartIcon() {
   const { count } = useCart()
   return (
     <Link className="icon-button bag-button" to="/cart" aria-label={`Shopping bag, ${count} items`}>
-      <ShoppingBag size={19} />
+      <ShoppingBag size={17} />
       <span className="bag-count">{count}</span>
     </Link>
   )

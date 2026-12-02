@@ -39,7 +39,7 @@ export default function Navbar() {
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={menuOpen}
         >
-          {menuOpen ? <X size={21} /> : <Menu size={21} />}
+          {menuOpen ? <X size={19} /> : <Menu size={19} />}
         </button>
         <Link className="wordmark" to="/" aria-label={`${homepageContent.logoName} home`}>
           <img className="wordmark__icon" src={homepageContent.logoIcon || '/icon.svg'} alt="" aria-hidden="true" />
@@ -90,14 +90,14 @@ export default function Navbar() {
         </nav>
         <div className="header-actions">
           <SearchBar />
-          <ThemeToggle />
+          <ThemeToggle iconSize={16} />
           <Link
             className="icon-button header-account"
             to={user ? '/account' : '/login'}
             aria-label={user ? 'Your account' : 'Sign in'}
             title={user ? 'Your account' : 'Sign in'}
           >
-            <UserRound size={19} />
+            <UserRound size={17} />
           </Link>
           <CartIcon />
         </div>

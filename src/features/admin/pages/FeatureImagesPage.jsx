@@ -12,17 +12,26 @@ import {
 } from '../storage'
 
 export default function FeatureImagesPage() {
-  const { setFeaturedImagePath: updateCatalogFeaturedImage } = useCatalog()
+  const {
+    homepageContent,
+    setFeaturedImagePath: updateCatalogFeaturedImage,
+  } = useCatalog()
   const [images, setImages] = useState([])
   const [featuredImagePath, setFeaturedImagePath] = useState(null)
   const [savingFeaturedPath, setSavingFeaturedPath] = useState('')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  const loadImages = useCallback(() => Promise.all([
-    listImages(FEATURE_IMAGE_FOLDER),
-    getHomepageFeatureImage(),
-  ]), [])
+  const loadImages = useCallback(async () => {
+    const [allImages, selectedPath] = await Promise.all([
+      listImages(FEATURE_IMAGE_FOLDER),
+      getHomepageFeatureImage(),
+    ])
+    return [
+      allImages.filter((image) => image.url !== homepageContent.logoIcon),
+      selectedPath,
+    ]
+  }, [homepageContent.logoIcon])
 
   const refresh = async () => {
     setLoading(true)
@@ -83,7 +92,8 @@ export default function FeatureImagesPage() {
   const remove = async (image) => {
     if (!window.confirm('Permanently delete this feature image from storage?')) return
     try {
-      if (featuredImagePath === image.path) {
+      const currentFeaturedPath = await getHomepageFeatureImage()
+      if (currentFeaturedPath === image.path) {
         await setHomepageFeatureImage(null)
         setFeaturedImagePath(null)
         updateCatalogFeaturedImage(null)

@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { useCart, useCatalog } from '../../../app/providers'
 import { formatCurrency, getVariantLabel } from '../../../lib/formatters'
+import ProductComments from '../components/ProductComments'
 import ProductGrid from '../components/ProductGrid'
 
 export default function ProductDetailPage() {
@@ -158,6 +159,7 @@ export default function ProductDetailPage() {
           </div>
         </div>
       </div>
+      <ProductComments key={product.id} productId={product.id} />
       {products.filter((item) => item.id !== product.id).length > 0 && (
         <section className="section related-section">
           <div className="section-heading">

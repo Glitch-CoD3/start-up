@@ -15,7 +15,7 @@ export default function SearchBar({ onSearch }) {
 
   return (
     <form className="header-search" role="search" onSubmit={submit}>
-      <Search size={16} />
+      <Search size={14} />
       <input
         aria-label="Search products"
         placeholder="Search"

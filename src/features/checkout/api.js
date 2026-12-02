@@ -2,6 +2,52 @@ import { requireSupabase } from '../../lib/supabase'
 
 export const PAYMENT_METHODS = ['bkash', 'nagad', 'rocket', 'bank_card']
 
+export async function beginGuestCheckout({ fullName, phoneNumber }) {
+  const client = await requireSupabase()
+  const { data, error } = await client.auth.signInAnonymously({
+    options: { data: { full_name: fullName, phone_number: phoneNumber } },
+  })
+  if (error) {
+    if (
+      error.code === 'anonymous_provider_disabled' ||
+      /anonymous.*(?:disabled|not enabled)/i.test(error.message)
+    ) {
+      throw new Error(
+        'Guest checkout is disabled in Supabase. In the project dashboard, enable Authentication → Sign In / Providers → Anonymous Sign-Ins, then try again.',
+      )
+    }
+    throw error
+  }
+  if (!data.user?.is_anonymous) {
+    throw new Error('A guest checkout session could not be started. Please sign in or try again.')
+  }
+  return data.user
+}
+
+export async function updateGuestCheckoutProfile({ fullName, phoneNumber }) {
+  const client = await requireSupabase()
+  const { data: authData, error: authError } = await client.auth.getUser()
+  if (authError) throw authError
+  if (!authData.user?.is_anonymous) {
+    throw new Error('Your guest checkout session has expired. Please try again.')
+  }
+
+  const profile = { full_name: fullName, phone_number: phoneNumber }
+  const { error: metadataError } = await client.auth.updateUser({ data: profile })
+  if (metadataError) throw metadataError
+
+  const { data, error } = await client
+    .from('users')
+    .update(profile)
+    .eq('id', authData.user.id)
+    .select('id')
+    .maybeSingle()
+  if (error) throw error
+  if (!data) {
+    throw new Error('Your guest contact details could not be saved. Please try again or sign in.')
+  }
+}
+
 export async function placeCustomerOrder({
   addressId,
   paymentMethod,

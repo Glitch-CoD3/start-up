@@ -8,12 +8,13 @@ import useOrders from '../hooks/useOrders'
 import OrderCard from '../components/OrderCard'
 
 export default function ProfilePage() {
-  const { user } = useAuth()
+  const { user, profile } = useAuth()
   const { count } = useCart()
   const { orders, loading: ordersLoading, error: ordersError } = useOrders()
   const navigate = useNavigate()
   const [signingOut, setSigningOut] = useState(false)
-  const name = user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'there'
+  const isGuestSession = Boolean(user?.is_anonymous)
+  const name = profile?.full_name || user?.user_metadata?.full_name || user?.email?.split('@')[0] || 'there'
 
   const signOut = async () => {
     setSigningOut(true)
@@ -34,11 +35,11 @@ export default function ProfilePage() {
     <section className="account-page">
       <span className="eyebrow">Your little corner</span>
       <h1>Good to see you, <em>{name}.</em></h1>
-      <p className="account-intro">Your Trendlama account, all in one easy place.</p>
+      <p className="account-intro">{isGuestSession ? 'You’re checking out as a guest. Keep this browser signed in to access your order history.' : 'Your Trendlama account, all in one easy place.'}</p>
       <div className="account-card">
         <div className="account-card__identity">
           <span className="account-avatar"><UserRound size={23} /></span>
-          <div><span className="eyebrow">Signed in as</span><strong>{user?.email}</strong></div>
+          <div><span className="eyebrow">{isGuestSession ? 'Checkout session' : 'Signed in as'}</span><strong>{isGuestSession ? 'Guest' : user?.email}</strong></div>
         </div>
         <div className="account-card__links">
           <Link to="/shop"><span><ShoppingBag size={18} /> Keep shopping</span><ArrowRight size={16} /></Link>

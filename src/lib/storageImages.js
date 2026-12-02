@@ -18,7 +18,11 @@ export async function listPublicImages(folder) {
   if (error) throw error
 
   return (data ?? [])
-    .filter((entry) => entry.id && entry.name !== '.emptyFolderPlaceholder')
+    .filter((entry) =>
+      entry.id &&
+      entry.name !== '.emptyFolderPlaceholder' &&
+      !(folder === FEATURE_IMAGE_FOLDER && entry.name.startsWith('logo-icon-')),
+    )
     .map((entry) => {
       const path = `${folder}/${entry.name}`
       const { data: publicData } = client.storage.from(IMAGE_BUCKET).getPublicUrl(path)
